@@ -143,8 +143,8 @@
 ;; GUI 配置
 (if (display-graphic-p)
     (progn
-      (set-frame-parameter nil 'alpha-background 80) ;; 背景透明
-      (add-to-list 'default-frame-alist '(alpha-background . 80)) ;; 背景透明
+      ;; (set-frame-parameter nil 'alpha-background 80) ;; 背景透明
+      ;; (add-to-list 'default-frame-alist '(alpha-background . 80)) ;; 背景透明
       (setq-default cursor-type 'bar) ;;光标类型
       (toggle-scroll-bar -1) ;; 关闭滚动条
       ;; 设置默认字体
