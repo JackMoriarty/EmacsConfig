@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; 禁用双向文本支持
 (setq bidi-paragraph-direction 'left-to-right)
 (setq bidi-inhibit-bpa t)
@@ -5,18 +6,13 @@
 ;; 快捷打开配置文件
 (defun open-init-file()
   (interactive)
-  (find-file "~/.emacs.d/init.el"))
+  (find-file (expand-file-name "init.el" user-emacs-directory)))
 (global-set-key (kbd "<f2>") 'open-init-file)
 
-;; 显示当前路径到minibuffer, 并将完整路径复制到剪贴板
-(defun show-file-name ()
-  "Show the full path file name in the minibuffer."
-  (interactive)
-  (let ((name (buffer-file-name)))
-    (kill-new name)
-    (message name)))
+;; 外部修改文件时，刷新 Buffer
+(setq auto-revert-use-notify t)       ;; 让 OS 主动通知，而不是 Emacs 轮询
+(setq auto-revert-avoid-polling t)    ;; Emacs 29+ 推荐配置，彻底避免后台轮询
 
-(global-auto-revert-mode t)                    ;; 外部修改文件时，刷新 Buffer
 (delete-selection-mode t)                      ;; 选中后输入进行文本替换
 (setq make-backup-files nil)                   ;; 关闭文件自动备份
 (global-set-key (kbd "M-/") 'hippie-expand)    ;; 文本展开
@@ -27,8 +23,8 @@
 ;;设置窗口redo和undo
 (when (fboundp 'winner-mode)
   (winner-mode 1)
-  (global-set-key (kbd "C-x 4 r") 'winner-redo)
-  (global-set-key (kbd "C-x 4 u") 'winner-undo))
+  (global-set-key (kbd "C-c w r") 'winner-redo)
+  (global-set-key (kbd "C-c w u") 'winner-undo))
 
 ;; 剪切板
 (global-set-key (kbd "C-S-c") 'clipboard-kill-ring-save) ;; 复制到系统剪贴板

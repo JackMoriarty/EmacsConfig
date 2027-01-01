@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; 语言服务
 (use-package eglot
   :straight t
@@ -40,15 +41,6 @@
   (corfu-auto-prefix 1)
   )
 
-;; corfu终端支持
-(use-package corfu-terminal
-  :straight t
-  :after corfu
-  ;; 仅在终端图形界面未启用时，才启用 corfu-terminal-mode
-  :if (not (display-graphic-p))
-  :config
-  (corfu-terminal-mode +1))
-
 ;; corfu中显示图标
 (use-package nerd-icons-corfu
   :straight t
@@ -62,28 +54,24 @@
   :straight t
   :after corfu
   :init
-  ;; 在这里添加你想要的补全后端
-  (add-hook 'completion-at-point-functions #'cape-file)    ;; 文件路径补全
-  (add-hook 'completion-at-point-functions #'cape-dabbrev) ;; 缓冲区词补全
-  (add-hook 'completion-at-point-functions #'cape-elisp-block) ;; Elisp 代码块
-  )
+  (add-hook 'completion-at-point-functions #'cape-file)
+  (add-hook 'completion-at-point-functions #'cape-dabbrev)
+  (add-hook 'completion-at-point-functions #'cape-elisp-block)
+  (add-hook 'completion-at-point-functions #'yasnippet-capf))
 
 ;; Yasnippet配置
 (use-package yasnippet
   :straight t
-  :defer t
   :config
   (yas-global-mode 1))
 
 (use-package yasnippet-snippets
   :straight t
-  :defer t
   :after yasnippet)
 
 (use-package yasnippet-capf
   :straight t
-  :defer t
-  :after cape)
+  :after (yasnippet cape))
 
 ;; use the `orderless' completion style.
 (use-package orderless
@@ -94,15 +82,22 @@
   ;; (orderless-component-separator #'orderless-escapable-split-on-space)
   (completion-styles '(orderless basic))
   (completion-category-overrides '((file (styles partial-completion))))
-  (completion-category-defaults nil) ;; Disable defaults, use our settings
-  (completion-pcm-leading-wildcard t)) ;; Emacs 31: partial-completion behaves like substring
+  (completion-category-defaults nil)
+  (completion-pcm-leading-wildcard t))
+
+(use-package treesit-auto
+  :straight t
+  :config
+  (treesit-auto-add-to-auto-mode-alist 'all)
+  (global-treesit-auto-mode)
+  (setq treesit-auto-install 'prompt))
 
 ;; 注释当前行
 (defun comment-line-improve (&optional arg)
-  (interactive)
+  (interactive "P")
   (if (not (region-active-p))
       (comment-or-uncomment-region
-       (line-beginning-position) (line-end-position))
+       (line-beginning-position) (line-end-position) arg)
     (comment-dwim arg)))
 (global-set-key (kbd "M-;") 'comment-line-improve)
 
@@ -114,18 +109,7 @@
 ;; (add-hook 'prog-mode-hook (lambda () (indent-tabs-mode -1)))    ;; 关闭tab缩进
 (setq-default display-fill-column-indicator-column 80)
 (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode) ;; 增加ruler
-(add-hook 'prog-mode-hook #'whitespace-mode)                    ;; 显示多余空格
-(setq whitespace-style
-      '(face
-	trailing         ; 尾随空格（最重要！）
-        tabs             ; 制表符
-        spaces           ; 所有空格（可能太吵）
-        empty            ; 空行的空格
-        ;; lines-tail       ; 超出列限制的部分
-        space-before-tab ; 制表符前的空格
-        space-after-tab  ; 制表符后的空格
-        indentation      ; 缩进不一致
-        tab-mark))       ; 显示制表符字符
+(setq-default show-trailing-whitespace t)
 ;; (setq show-paren-style 'mixed)                                  ;; 匹配括号高亮模式
 (add-hook 'prog-mode-hook (lambda () (setq truncate-lines t)))  ;; 关闭折行
 (add-hook 'prog-mode-hook #'which-function-mode)                ;; 在modeline上显示函数信息

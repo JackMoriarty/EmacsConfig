@@ -2,7 +2,7 @@
 这是一个简易的emacs配置文件
 
 ## 前置要求
-1. emacs >= 29
+1. emacs >= 31
 
 ## 安装
 1. 在$HOME目录下下载本项目
@@ -79,3 +79,5 @@ Host *
 | 程序名称          | 安装说明                                                                                    |
 |-------------------|---------------------------------------------------------------------------------------------|
 | emacs-lsp-booster | [Document](https://github.com/blahgeek/emacs-lsp-booster#obtain-or-build-emacs-lsp-booster) |
+| fd                | 系统包管理器安装                                                                            |
+| ripgrep           | 系统包管理器安装                                                                            |

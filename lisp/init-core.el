@@ -1,24 +1,28 @@
+;; -*- lexical-binding: t; -*-
 ;; 文件管理器
 (use-package dirvish
   :straight t
   :defer t
-  :init
-  (dirvish-override-dired-mode)
-  :bind ("C-x d" . dirvish)
+  :bind
+  (("C-x d" . dirvish)              ;; 全屏模式：按 C-x d，占据全屏，多列预览
+
+   :map dirvish-mode-map
+   ("TAB" . dirvish-subtree-toggle) ;; 按 TAB 展开/折叠当前目录
+   ("RET" . dired-find-file)        ;; 按回车：如果是目录则进入，如果是文件则打开
+   ("q" . dirvish-quit))            ;; 按 q 退出 dirvish
+
   :config
-  (setq dirvish-mode-line-format
-        '(:left (sort symlink) :right (omit yank index)))
+  (dirvish-override-dired-mode)
+  (setq dirvish-mode-line-format '(:left (sort symlink) :right (omit yank index)))
   (setq dirvish-mode-line-height 10)
-  (setq dirvish-attributes
-        '(nerd-icons file-time file-size collapse subtree-state vc-state git-msg))
+  (setq dirvish-attributes '(nerd-icons file-time file-size collapse subtree-state))
   (setq dirvish-subtree-state-style 'nerd)
   (setq delete-by-moving-to-trash t)
   (setq dirvish-path-separators (list
                                  (format "  %s " (nerd-icons-codicon "nf-cod-home"))
                                  (format "  %s " (nerd-icons-codicon "nf-cod-root_folder"))
                                  (format " %s " (nerd-icons-faicon "nf-fa-angle_right"))))
-  (setq dired-listing-switches
-        "-l --almost-all --human-readable --group-directories-first --no-group"))
+  (setq dired-listing-switches "-l --almost-all --human-readable --group-directories-first --no-group"))
 
 ;; 终端
 (use-package vterm-toggle
@@ -43,50 +47,54 @@
                  ;; (side . right)
                  ;; (window-width . 0.35)
                  (reusable-frames . visible)))
-  (unbind-key "M-0" vterm-mode-map)
+  (with-eval-after-load 'vterm
+    (unbind-key "M-0" vterm-mode-map))
   :bind ("C-c t" . 'vterm-toggle))
 
-(use-package counsel
+;; 补全 UI
+(use-package vertico
   :straight t
-  :defer t)
+  :init (vertico-mode))
 
-(use-package ivy
+(use-package vertico-directory
+  :after vertico
+  :hook (rfn-eshadow-update-overlay . vertico-directory-tidy)
+  :bind (:map vertico-map
+              ("DEL" . vertico-directory-delete-char)
+              ("RET" . vertico-directory-enter)))
+
+;; 异步搜索与导航
+(use-package consult
   :straight t
-  :init
-  (ivy-mode 1)
-  (counsel-mode 1)
+  :bind (("C-s" . consult-line)
+         ("C-x b" . consult-buffer)
+         ("C-c j" . consult-ripgrep)
+         ("C-c i" . consult-imenu)
+         ("C-c g" . consult-git-grep)
+         ("C-x C-@" . consult-mark)
+         ("C-x C-SPC" . consult-mark)
+         :map minibuffer-local-map
+         ("C-r" . consult-history)))
+
+;; 丰富注解
+(use-package marginalia
+  :straight t
+  :init (marginalia-mode)
+  :bind (:map minibuffer-local-map
+              ("M-A" . marginalia-cycle)))
+
+;; 图标支持
+(use-package nerd-icons-completion
+  :straight t
+  :after marginalia
   :config
-  (setq ivy-use-virtual-buffers t)
-  (setq search-default-mode #'char-fold-to-regexp)
-  (setq ivy-count-format "(%d/%d) ")
-  (setq ivy-use-selectable-prompt t)
-  (setq counsel-find-file-ignore-regexp "\\(?:\\`\\|[/\\]\\)\\(?:[#.]\\)")
-  :bind
-  (("C-s" . 'swiper)
-   ("C-x b" . 'ivy-switch-buffer)
-   ("C-c v" . 'ivy-push-view)
-   ("C-c s" . 'ivy-switch-view)
-   ("C-c V" . 'ivy-pop-view)
-   ;; 在某些终端上 C-x C-SPC 会被映射为 C-x C-@, 比如在 macOS 上, 所以要手动设置
-   ("C-x C-@" . 'counsel-mark-ring)
-   ("C-x C-SPC" . 'counsel-mark-ring)
-   ("C-c g" . 'counsel-git)
-   ("C-c j" . 'counsel-git-grep)
-   ("C-c i" . 'counsel-imenu)
-   :map minibuffer-local-map
-   ("C-r" . counsel-minibuffer-history)))
-
-(use-package nerd-icons-ivy-rich
-  :straight t
-  :init
-  (nerd-icons-ivy-rich-mode 1)
-  (ivy-rich-mode 1))
+  (nerd-icons-completion-mode)
+  (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup))
 
 ;; 命令历史按频率排序
 (use-package amx
   :straight t
-  :defer t
-  :init (amx-mode))
+  :config (amx-mode))
 
 ;; 窗口切换增强
 (use-package ace-window
@@ -111,16 +119,10 @@
          ("C->" . mc/mark-next-like-this)
          ("C-<" . mc/mark-previous-like-this)))
 
-;; undo-tree
-(use-package undo-tree
+(use-package vundo
   :straight t
   :defer t
-  :init (global-undo-tree-mode))
-
-;; 命令提示
-(use-package which-key
-  :straight t
-  :init (which-key-mode))
+  :bind ("C-x u" . vundo))
 
 ;; 单词跳转
 (use-package avy
@@ -128,13 +130,6 @@
   :defer t
   :bind
   (("M-j" . avy-goto-char-timer)))
-
-;; minibuffer 选项增加注解
-(use-package marginalia
-  :straight t
-  :init (marginalia-mode)
-  :bind (:map minibuffer-local-map
-              ("M-A" . marginalia-cycle)))
 
 ;; 高亮光标下相同词语
 (use-package symbol-overlay
@@ -163,7 +158,7 @@
 (use-package pyvenv
   :straight t
   :config
-  (setenv "WORKON_HOME" "~/.conda/envs")
+  (setenv "WORKON_HOME" (expand-file-name "~/.conda/envs"))
   (setq python-shell-interpreter "python3")
   ;; (pyvenv-workon "py312") ;; 设置pyvenv默认虚拟环境名
   (pyvenv-mode t))
@@ -173,9 +168,7 @@
   :straight t
   :config
   (setq super-save-auto-save-when-idle t)
-  (setq super-save-all-buffers t)
   (add-to-list 'super-save-triggers 'ace-window)
-  (add-to-list 'super-save-hook-triggers 'find-file-hook)
   (super-save-mode +1))
 
 ;; 删除修改行的行尾空格
@@ -199,15 +192,12 @@
 ;; 大文件
 (use-package vlf
   :straight t
-  :defer t
-  :custom
-  (vlf-application 'dont-ask))
+  :config
+  (require 'vlf-setup)
+  (setq vlf-application 'dont-ask))
 
-;; 大文件保护
-(use-package so-long
-  :straight t
-  :defer t
-  :config (global-so-long-mode 1))
+(global-so-long-mode 1) ;; 大文件保护
+(which-key-mode 1)
 
 (provide 'init-core)
 ;;; init-core.el ends here

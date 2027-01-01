@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (defvar bootstrap-version)
 (let ((bootstrap-file
        (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
@@ -32,21 +33,15 @@
   (exec-path-from-shell-initialize))
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+;; 在加载配置前恢复文件处理钩子，确保加密/远程文件读取正常
+(setq file-name-handler-alist old-file-name-handler-alist)
 (require 'init-base)
-
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq file-name-handler-alist old-file-name-handler-alist)))
 
 ;; gc优化
 (use-package gcmh
   :straight t
   :config
   (gcmh-mode 1))
-
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold (* 64 1024 1024)))) ; 启动后恢复为64MB
 
 (provide 'init)
 ;;; init.el ends here

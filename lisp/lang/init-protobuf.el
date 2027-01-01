@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (use-package protobuf-mode
   :defer t
   :straight t)

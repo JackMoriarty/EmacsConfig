@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (use-package llm
   :straight t)
 
@@ -45,43 +46,6 @@
   ;; 	       :user "apikey")
   ;; 	 :chat-model "[RemoteModel]"))
   )
-
-;; ai代码补全
-(use-package minuet
-  :straight t
-  :defer t
-  :bind
-  (("M-o" . #'minuet-complete-with-minibuffer)
-   :map minuet-active-mode-map
-   ;; These keymaps activate only when a minuet suggestion is displayed in the current buffer
-   ("M-p" . #'minuet-previous-suggestion) ;; invoke completion or cycle to next completion
-   ("M-n" . #'minuet-next-suggestion) ;; invoke completion or cycle to previous completion
-   ("M-A" . #'minuet-accept-suggestion) ;; accept whole completion
-   ;; Accept the first line of completion, or N lines with a numeric-prefix:
-   ;; e.g. C-u 2 M-a will accepts 2 lines of completion.
-   ("M-a" . #'minuet-accept-suggestion-line)
-   ("M-e" . #'minuet-dismiss-suggestion))
-
-  ;; :init
-  ;; ;; if you want to enable auto suggestion.
-  ;; ;; Note that you can manually invoke completions without enable minuet-auto-suggestion-mode
-  ;; (add-hook 'prog-mode-hook #'minuet-auto-suggestion-mode)
-
-  :config
-  ;; You can use M-x minuet-configure-provider to interactively configure provider and model
-  (setq minuet-provider 'openai-fim-compatible)
-
-  ;; 关于模型更多的配置选项，详见https://github.com/milanglacier/minuet-ai.el
-  ;; openai-fim-compatible模型
-  ;; (plist-put minuet-openai-fim-compatible-options
-  ;; 	     :end-point "[RemoteHostURL]/completions")
-  ;; (plist-put minuet-openai-fim-compatible-options
-  ;; 	     :api-key (lambda () (auth-source-pick-first-password
-  ;; 				  :host "[RemoteHost]"
-  ;; 				  :user "apikey")))
-  ;; (plist-put minuet-openai-fim-compatible-options :model "[FIMModel]")
-
-  (minuet-set-optional-options minuet-openai-fim-compatible-options :max_tokens 64))
 
 (provide 'init-ai)
 ;;; init-ai.el ends here

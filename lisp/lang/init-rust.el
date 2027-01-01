@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (use-package rust-mode
   :straight t
   :defer t
@@ -5,14 +6,13 @@
   (setq rust-format-on-save t)
   (setq rust-format-show-buffer nil)
   :hook
-  (rust-mode . (lambda () (setq indent-tabs-mode nil)))
-  (rust-mode . (lambda () (prettify-symbols-mode))))
+  ((rust-mode rust-ts-mode) . (lambda () (setq-local indent-tabs-mode nil))))
 
 (use-package cargo-mode
   :straight t
   :defer t
   :hook
-  (rust-mode . cargo-minor-mode)
+  ((rust-mode rust-ts-mode) . cargo-minor-mode)
   :config
   (setq compilation-scroll-output t))
 

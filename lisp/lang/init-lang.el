@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (require 'init-bazel)
 (require 'init-c)
 (require 'init-c++)

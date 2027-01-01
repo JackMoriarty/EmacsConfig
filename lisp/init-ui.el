@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;; nerd-icon支持, 运行M-x nerd-icons-install-fonts安装字体
 (use-package nerd-icons
   :straight t)
@@ -47,7 +48,17 @@
 ;; doom modeline
 (use-package doom-modeline
   :straight t
-  :hook (after-init . doom-modeline-mode))
+  :hook (after-init . doom-modeline-mode)
+  :custom
+  (doom-modeline-height 25)               ;; 固定高度，避免频繁重算
+  (doom-modeline-bar-width 3)             ;; 左侧指示条宽度
+  (doom-modeline-lsp t)                   ;; 保留 LSP 状态 (配合您的 eglot-booster)
+  (doom-modeline-github nil)              ;; 关闭 Github 通知检测
+  (doom-modeline-mu4e nil)                ;; 关闭邮件检测
+  (doom-modeline-irc nil)                 ;; 关闭 IRC 检测
+  (doom-modeline-env-version nil)         ;; 关闭环境版本检测
+  (doom-modeline-major-mode-icon nil)     ;; 关闭大图标，节省渲染空间
+  (doom-modeline-buffer-file-name-style 'relative-from-project)) ;; 显示相对路径，比绝对路径更轻量且实用
 
 ;; 主题随系统主题更换
 (use-package auto-dark
@@ -84,14 +95,15 @@
 (use-package indent-bars
   :straight t
   :defer t
-  ;; :custom
-  ;; (indent-bars-prefer-character t)
-  ;; :hook
-  ;; (after-change-major-mode .
-  ;; 			   (lambda ()
-  ;; 			     (when (derived-mode-p 'prog-mode)
-  ;; 			       (indent-bars-mode))))
-  :bind ("<f1>" . indent-bars-mode))
+  :custom
+  (indent-bars-prefer-character t)
+  (indent-bars-treesit-support t)
+  (indent-bars-treesit-highlight-current-scope t)
+  :hook
+  (after-change-major-mode .
+			   (lambda ()
+			     (when (derived-mode-p 'prog-mode)
+			       (indent-bars-mode)))))
 
 ;; 括号彩虹高亮
 (use-package rainbow-delimiters
@@ -106,46 +118,12 @@
   :hook
   (prog-mode . hl-todo-mode))
 
-;; 高亮doxygen
-(use-package highlight-doxygen
-  :straight t
-  :defer t
-  :hook
-  (prog-mode . highlight-doxygen-mode))
-
-;; 连体字支持
-(use-package ligature
-  :straight t
-  :config
-  ;; Enable all Maple Code ligatures in programming modes
-  (ligature-set-ligatures
-   'prog-mode '("::" ":::" "?:" ":?" ":?>" "<:" ":>" ":<" "<:<" ">:>" "__" "#{"
-		"#[" "#(" "#?" "#!" "#:" "#=" "#_" "#__" "#_(" "]#" "#######"
-		"<<" "<<<" ">>" ">>>" "{{" "}}" "{|" "|}" "{{--" "{{!--" "--}}"
-		"[|" "|]" "!!" "||" "??" "???" "&&" "&&&" "//" "///" "/*" "/**"
-		"*/" "++" "+++" ";;" ";;;" ".." "..." ".?" "?." "..<" ".=" "<~"
-		"~>" "~~" "<~>" "<~~" "~~>" "-~" "~-" "~@" "~~~~~~~"
-		"0xA12 0x56 1920x1080" "<>" "</" "/>" "</>" "<+" "+>" "<+>" "<*"
-		"*>" "<*>" ">=" "<=" "<=<" ">=>" "==" "===" "!=" "!==" "=/="
-		"=!=" "|=" "<=>" "<==>" "<==" "==>" "=>" "<=|" "|=>" "=<=" "=>="
-		"=======" ">=<" ":=" "=:" ":=:" "=:=" "\\ \' \." "--" "---"
-		"<!--" "<#--" "<!---->" "<->" "<-->" "->" "<-" "-->" "<--" ">->"
-		"<-<" "|->" "<-|" "-------" ">--" "--<" "<|||" "|||>" "<||"
-		"||>" "<|" "|>" "<|>" "_|_" "[TRACE]" "[DEBUG]" "[INFO]"
-		"[WARN]" "[ERROR]" "[FATAL]" "[TODO]" "[FIXME]" "[NOTE]"
-		"[HACK]" "[MARK]" "[EROR]" "[WARNING]" "todo))" "fixme))" "Cl"
-		"al" "cl" "el" "il" "tl" "ul" "xl" "ff" "tt" "all" "ell" "ill"
-		"ull" "ll"))
-  ;; Enables ligature checks globally in all buffers. You can also do it
-  ;; per mode with `ligature-mode'.
-  (global-ligature-mode t))
-
 ;; GUI 配置
 (if (display-graphic-p)
     (progn
       ;; (set-frame-parameter nil 'alpha-background 80) ;; 背景透明
       ;; (add-to-list 'default-frame-alist '(alpha-background . 80)) ;; 背景透明
-      (setq-default cursor-type 'bar) ;;光标类型
+      (setq-default cursor-type 'box) ;;光标类型
       (toggle-scroll-bar -1) ;; 关闭滚动条
       ;; 设置默认字体
       (set-face-attribute

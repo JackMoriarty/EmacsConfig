@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (use-package cuda-mode
   :defer t
   :straight t)
