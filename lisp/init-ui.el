@@ -67,8 +67,8 @@
   (custom-safe-themes t)
   (auto-dark-themes '((catppuccin) (catppuccin)))
   (auto-dark-polling-interval-seconds 5)
-  (auto-dark-allow-osascript nil)
-  (auto-dark-allow-powershell nil)
+  (auto-dark-allow-osascript t)
+  (auto-dark-allow-powershell t)
   :hook
   (auto-dark-dark-mode
    . (lambda ()
