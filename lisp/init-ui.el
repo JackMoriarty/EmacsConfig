@@ -96,7 +96,6 @@
   :straight t
   :defer t
   :custom
-  (indent-bars-prefer-character t)
   (indent-bars-treesit-support t)
   (indent-bars-treesit-highlight-current-scope t)
   :hook
@@ -132,6 +131,9 @@
        ;; :height 120
        :weight 'medium)))
 
+;; 终端模拟器一般会认为CJK环境下的宽度模糊字符的宽度为1, 而emacs认为是2, 造成
+;; 界面绘制异常, 设置这些字符在emacs下宽度为1
+(setopt cjk-ambiguous-chars-are-wide nil)
 (setq inhibit-startup-message t)               ;; 关闭启动 Emacs 时的欢迎界面
 (menu-bar-mode -1)                             ;; 关闭菜单栏
 (tool-bar-mode -1)                             ;; 关闭 Tool bar
