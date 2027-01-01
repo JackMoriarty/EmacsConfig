@@ -3,7 +3,7 @@
   :straight t
   :defer t
   :config
-  (setq rust-format-on-save t)
+  (setq rust-format-on-save nil)
   (setq rust-format-show-buffer nil)
   :hook
   ((rust-mode rust-ts-mode) . (lambda () (setq-local indent-tabs-mode nil))))

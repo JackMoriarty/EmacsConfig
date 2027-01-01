@@ -92,6 +92,10 @@
   (global-treesit-auto-mode)
   (setq treesit-auto-install 'prompt))
 
+(use-package clang-format
+  :straight t
+  :defer t)
+
 ;; 注释当前行
 (defun comment-line-improve (&optional arg)
   (interactive "P")
