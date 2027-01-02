@@ -42,7 +42,8 @@
   (doom-themes-visual-bell-config)   ;; Enable flashing mode-line on errors
   (doom-themes-org-config))          ;; Corrects (and improves) org-mode's native fontification.
 
-(use-package catppuccin-theme
+;; catppuccin 在emacs下的优化版
+(use-package batppuccin
   :straight t)
 
 ;; doom modeline
@@ -65,23 +66,11 @@
   :straight t
   :custom
   (custom-safe-themes t)
-  (auto-dark-themes '((catppuccin) (catppuccin)))
+  (auto-dark-themes '((batppuccin-mocha) (batppuccin-latte)))
   (auto-dark-polling-interval-seconds 5)
   (auto-dark-allow-osascript t)
   (auto-dark-allow-powershell t)
   :hook
-  (auto-dark-dark-mode
-   . (lambda ()
-       ;; something to execute when dark mode is detected
-       (setq catppuccin-flavor 'mocha)
-       (catppuccin-reload)
-       ))
-  (auto-dark-light-mode
-   . (lambda ()
-       ;; something to execute when light mode is detected
-       (setq catppuccin-flavor 'latte)
-       (catppuccin-reload)
-       ))
   (after-init . auto-dark-mode))
 
 ;; 高亮工作区buffer
