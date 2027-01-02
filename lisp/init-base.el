@@ -27,7 +27,7 @@
   (global-set-key (kbd "C-c w u") 'winner-undo))
 
 (put 'upcase-region 'disabled nil)   ;; 开启选区字符转大写快捷键'C-x C-u'
-(put 'downcase-region 'disabled nil) ;; 开启选区字符转大写快捷键'C-x C-l'
+(put 'downcase-region 'disabled nil) ;; 开启选区字符转小写快捷键'C-x C-l'
 
 ;; 不加载默认输入法
 (setq default-input-method nil)
