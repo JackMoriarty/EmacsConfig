@@ -118,7 +118,7 @@
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)          ;; 显示行号
 (add-hook 'prog-mode-hook #'hl-line-mode)
 (setq display-line-numbers-width-start t) ;; 减少行号计算开销
-(setq-default show-trailing-whitespace t)
+(add-hook 'prog-mode-hook (lambda () (setq-local show-trailing-whitespace t))) ;; 标记行尾空格
 (add-hook 'prog-mode-hook (lambda () (setq truncate-lines t)))  ;; 关闭折行
 (add-hook 'prog-mode-hook #'which-function-mode)                ;; 在modeline上显示函数信息
 
