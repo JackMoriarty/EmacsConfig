@@ -96,6 +96,14 @@
   :straight t
   :defer t)
 
+;; 标记超过 80 列的行尾
+(use-package column-enforce-mode
+  :straight t
+  :custom
+  (column-enforce-column 80)
+  :config
+  (global-column-enforce-mode 1))
+
 ;; 注释当前行
 (defun comment-line-improve (&optional arg)
   (interactive "P")
@@ -110,11 +118,7 @@
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)          ;; 显示行号
 (add-hook 'prog-mode-hook #'hl-line-mode)
 (setq display-line-numbers-width-start t) ;; 减少行号计算开销
-;; (add-hook 'prog-mode-hook (lambda () (indent-tabs-mode -1)))    ;; 关闭tab缩进
-(setq-default display-fill-column-indicator-column 80)
-(add-hook 'prog-mode-hook #'display-fill-column-indicator-mode) ;; 增加ruler
 (setq-default show-trailing-whitespace t)
-;; (setq show-paren-style 'mixed)                                  ;; 匹配括号高亮模式
 (add-hook 'prog-mode-hook (lambda () (setq truncate-lines t)))  ;; 关闭折行
 (add-hook 'prog-mode-hook #'which-function-mode)                ;; 在modeline上显示函数信息
 
